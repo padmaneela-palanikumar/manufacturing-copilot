@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manufacturing Copilot — AI Decision Intelligence for MSMEs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  /* No external font/CDN calls anywhere in this file — works fully offline. */
+  :root{
+    --bg: #12161A;
+    --panel: #1B2127;
+    --panel-2: #212832;
+    --line: #2B333C;
+    --text: #E9ECEE;
+    --dim: #8B94A0;
+    --amber: #F2A93B;
+    --amber-dim: #6B5327;
+    --green: #4FC08D;
+    --green-dim: #24463A;
+    --red: #E2574C;
+    --red-dim: #532823;
+    --blue: #5B9BD5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .disp{ font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-weight:700; text-transform: uppercase; letter-spacing: 0.02em; }
+  .mono{ font-family: "Courier New", Consolas, monospace; }
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 32px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #161B20, #12161A);
+  }
+  .brand{ display:flex; align-items:center; gap:14px; }
+  .brand-mark{
+    width:38px; height:38px; border:2px solid var(--amber); border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; color:var(--amber); font-size:16px;
+  }
+  .brand-title{ font-weight:700; font-size:20px; letter-spacing:0.02em; }
+  .brand-sub{ font-size:12px; color:var(--dim); font-family:"Courier New",monospace; margin-top:2px; }
+  .top-right{ display:flex; align-items:center; gap:28px; }
+  .plant-select{ font-size:13px; color:var(--dim); font-family:"Courier New",monospace; }
+  .plant-select b{ color:var(--text); font-weight:600; }
+  .live-dot{ width:8px; height:8px; border-radius:50%; background:var(--green); display:inline-block; margin-right:7px; box-shadow:0 0 0 0 rgba(79,192,141,0.6); animation: pulse 2s infinite; }
+  @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(79,192,141,0.5);} 70%{ box-shadow:0 0 0 7px rgba(79,192,141,0);} 100%{ box-shadow:0 0 0 0 rgba(79,192,141,0);} }
+  .clock{ font-family:"Courier New",monospace; font-size:13px; color:var(--dim); }
+
+  .tabs{ display:flex; gap:4px; padding:0 32px; border-bottom:1px solid var(--line); background:#151A1F; }
+  .tab{ padding:12px 16px; font-size:13px; color:var(--dim); cursor:pointer; border-bottom:2px solid transparent; font-weight:600; }
+  .tab:hover{ color:var(--text); }
+  .tab.active{ color:var(--amber); border-bottom-color:var(--amber); }
+
+  .wrap{ display:grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 120px); }
+  .rail{ border-right:1px solid var(--line); padding:24px 18px; background:#151A1F; }
+  .rail-label{ font-size:11px; color:var(--dim); letter-spacing:0.08em; margin-bottom:14px; font-family:"Courier New",monospace; text-transform:uppercase; }
+  .machine{ display:flex; align-items:center; gap:10px; padding:11px 10px; border-radius:6px; margin-bottom:4px; cursor:pointer; border:1px solid transparent; }
+  .machine:hover{ background: var(--panel); border-color:var(--line); }
+  .status-dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .status-dot.ok{ background:var(--green); animation: pulse-ok 2.4s infinite; }
+  .status-dot.warn{ background:var(--amber); animation: pulse-warn 1.6s infinite; }
+  .status-dot.crit{ background:var(--red); animation: pulse-crit 1s infinite; }
+  @keyframes pulse-ok{ 0%{box-shadow:0 0 0 0 rgba(79,192,141,0.45);} 70%{box-shadow:0 0 0 6px rgba(79,192,141,0);} 100%{box-shadow:0 0 0 0 rgba(79,192,141,0);} }
+  @keyframes pulse-warn{ 0%{box-shadow:0 0 0 0 rgba(242,169,59,0.5);} 70%{box-shadow:0 0 0 6px rgba(242,169,59,0);} 100%{box-shadow:0 0 0 0 rgba(242,169,59,0);} }
+  @keyframes pulse-crit{ 0%{box-shadow:0 0 0 0 rgba(226,87,76,0.55);} 70%{box-shadow:0 0 0 7px rgba(226,87,76,0);} 100%{box-shadow:0 0 0 0 rgba(226,87,76,0);} }
+  .m-name{ font-size:13.5px; }
+  .m-sub{ font-size:11px; color:var(--dim); font-family:"Courier New",monospace; margin-top:1px; }
+  .rail-source{ margin-top:22px; padding:12px; background:var(--panel); border:1px solid var(--line); border-radius:6px; font-size:11px; color:var(--dim); line-height:1.5; }
+  .rail-source b{ color:var(--text); }
+
+  .main{ padding: 28px 32px 40px; }
+  .page{ display:none; }
+  .page.active{ display:block; }
+  .section-title{ font-size:14px; letter-spacing:0.04em; color:var(--dim); text-transform:uppercase; margin-bottom:14px; font-weight:700; }
+
+  .kpi-row{ display:grid; grid-template-columns: repeat(4, 1fr); gap:16px; margin-bottom:32px; }
+  .kpi{ background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px 20px; }
+  .kpi-label{ font-size:12px; color:var(--dim); font-family:"Courier New",monospace; margin-bottom:8px; }
+  .kpi-value{ font-size:32px; font-weight:800; line-height:1; }
+  .kpi-delta{ font-size:12px; margin-top:8px; font-family:"Courier New",monospace; }
+  .up{ color:var(--green); } .down{ color:var(--red); }
+  .kpi.accent{ border-color: var(--amber-dim); }
+  .kpi.accent .kpi-value{ color: var(--amber); }
+
+  .grid-2{ display:grid; grid-template-columns: 1.15fr 1fr; gap:22px; align-items:start; }
+  .grid-3{ display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; margin-bottom:28px; }
+
+  .insight{ background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--dim); border-radius:6px; padding:14px 16px; margin-bottom:12px; }
+  .insight.crit{ border-left-color: var(--red); }
+  .insight.warn{ border-left-color: var(--amber); }
+  .insight.info{ border-left-color: var(--green); }
+  .insight-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .insight-tag{ font-size:10.5px; font-family:"Courier New",monospace; padding:2px 8px; border-radius:3px; letter-spacing:0.05em; text-transform:uppercase; }
+  .insight.crit .insight-tag{ background:var(--red-dim); color:#F5A79E; }
+  .insight.warn .insight-tag{ background:var(--amber-dim); color:#F7C87E; }
+  .insight.info .insight-tag{ background:var(--green-dim); color:#8FDBBA; }
+  .insight-time{ font-size:11px; color:var(--dim); font-family:"Courier New",monospace; }
+  .insight-title{ font-size:13.5px; font-weight:600; margin-bottom:4px; }
+  .insight-body{ font-size:12.5px; color:var(--dim); line-height:1.5; }
+  .insight-cost{ margin-top:8px; font-size:11.5px; font-family:"Courier New",monospace; color:var(--amber); }
+
+  .chat-panel{ background:var(--panel); border:1px solid var(--line); border-radius:8px; display:flex; flex-direction:column; height:560px; }
+  .chat-head{ padding:14px 18px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; }
+  .chat-orb{ width:22px; height:22px; border-radius:50%; background:var(--amber); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px; color:#1B1200; }
+  .chat-title{ font-size:13.5px; font-weight:600; }
+  .chat-status{ font-size:11px; color:var(--green); font-family:"Courier New",monospace; margin-left:auto; }
+  .chat-body{ flex:1; overflow-y:auto; padding:16px 18px; display:flex; flex-direction:column; gap:12px; }
+  .msg{ max-width: 90%; font-size:13px; line-height:1.55; padding:10px 13px; border-radius:8px; }
+  .msg.user{ align-self:flex-end; background:var(--panel-2); border:1px solid var(--line); }
+  .msg.bot{ align-self:flex-start; background:#191F13; border:1px solid var(--green-dim); color:#DCEFE4; }
+  .msg.bot b{ color:var(--amber); font-weight:600; }
+  .typing{ align-self:flex-start; display:flex; gap:4px; padding:10px 13px; }
+  .typing span{ width:5px; height:5px; border-radius:50%; background:var(--dim); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2){ animation-delay:0.2s; } .typing span:nth-child(3){ animation-delay:0.4s; }
+  @keyframes blink{ 0%,60%,100%{ opacity:0.25; } 30%{ opacity:1; } }
+  .chips{ padding:10px 16px; display:flex; flex-wrap:wrap; gap:8px; border-top:1px solid var(--line); }
+  .chip{ font-size:11.5px; font-family:"Courier New",monospace; color:var(--dim); border:1px solid var(--line); padding:6px 10px; border-radius:14px; cursor:pointer; }
+  .chip:hover{ border-color:var(--amber); color:var(--amber); }
+  .chat-input-row{ display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--line); }
+  .chat-input-row input{ flex:1; background:#0F1317; border:1px solid var(--line); border-radius:6px; color:var(--text); padding:9px 12px; font-size:13px; outline:none; }
+  .chat-input-row input:focus{ border-color:var(--amber); }
+  .send-btn{ background:var(--amber); color:#1B1200; border:none; border-radius:6px; padding:0 16px; font-weight:700; font-size:12px; letter-spacing:0.03em; cursor:pointer; text-transform:uppercase; }
+
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px 20px; }
+  .card-title{ font-size:13px; font-weight:700; margin-bottom:2px; }
+  .card-sub{ font-size:11.5px; color:var(--dim); margin-bottom:14px; font-family:"Courier New",monospace; }
+  .card-stat{ font-size:26px; font-weight:800; margin-bottom:2px; }
+  .card-note{ font-size:11px; color:var(--dim); margin-top:10px; line-height:1.5; }
+  .card-note b{ color:var(--amber); }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:4px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">MC</div>
+    <div>
+      <div class="brand-title">Manufacturing Copilot</div>
+      <div class="brand-sub">AI-Driven Decision Intelligence for MSMEs</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="plant-select"><span class="live-dot"></span>Plant: <b>Sri Venkateswara College Of Engineering</b></div>
+    <div class="clock mono" id="clock">--:--:--</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-page="overview">Overview</div>
+  <div class="tab" data-page="quality">Quality Analytics</div>
+  <div class="tab" data-page="forecast">Sales Forecast</div>
+  <div class="tab" data-page="energy">Energy Monitor</div>
+</div>
+
+<div class="wrap">
+  <div class="rail">
+    <div class="rail-label">Factory floor — live status</div>
+    <div class="machine"><span class="status-dot ok"></span><div><div class="m-name">CNC Mill 04</div><div class="m-sub">Running · 96% util</div></div></div>
+    <div class="machine"><span class="status-dot warn"></span><div><div class="m-name">Injection Molder 02</div><div class="m-sub">Parameter drift +8%</div></div></div>
+    <div class="machine"><span class="status-dot ok"></span><div><div class="m-name">Conveyor B</div><div class="m-sub">Running · 88% util</div></div></div>
+    <div class="machine"><span class="status-dot ok"></span><div><div class="m-name">Packaging Line 1</div><div class="m-sub">Running · 91% util</div></div></div>
+    <div class="machine"><span class="status-dot crit"></span><div><div class="m-name">Welding Robot 3</div><div class="m-sub">Failure predicted 4d</div></div></div>
+    <div class="machine"><span class="status-dot warn"></span><div><div class="m-name">Compressor Unit A</div><div class="m-sub">Idle power draw</div></div></div>
+    <div class="rail-source"><b>Data sources:</b> existing PLC alarm data where available, plus a retrofit clip-on vibration/sound sensor for machines with none.</div>
+  </div>
+
+  <div class="main">
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="kpi-row">
+        <div class="kpi"><div class="kpi-label">Overall OEE</div><div class="kpi-value">78%</div><div class="kpi-delta up">▲ 7 pts vs yesterday</div></div>
+        <div class="kpi"><div class="kpi-label">Finished-product loss</div><div class="kpi-value">1.6%</div><div class="kpi-delta" style="color:var(--dim)">+3.1% second-grade</div></div>
+        <div class="kpi accent"><div class="kpi-label">Active AI alerts</div><div class="kpi-value">3</div><div class="kpi-delta" style="color:var(--amber)">1 critical, 2 warning</div></div>
+        <div class="kpi"><div class="kpi-label">Production rate</div><div class="kpi-value">94%</div><div class="kpi-delta up">▲ on target</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="section-title">Predictive insights — generated live by Copilot</div>
+          <div class="insight crit">
+            <div class="insight-head"><span class="insight-tag">Critical</span><span class="insight-time mono">2 min ago</span></div>
+            <div class="insight-title">Welding Robot 3 — bearing failure predicted</div>
+            <div class="insight-body">Vibration signature matches pre-failure pattern from past incidents. Estimated failure in 4 days.</div>
+            <div class="insight-cost">Est. cost if unresolved: ₹18,400</div>
+          </div>
+          <div class="insight warn">
+            <div class="insight-head"><span class="insight-tag">Warning · Root cause</span><span class="insight-time mono">18 min ago</span></div>
+            <div class="insight-title">Line 3 bottleneck traced to Injection Molder 02</div>
+            <div class="insight-body">Cycle time drifting +8% over 6 hours — this, not downstream packaging, is capping Line 3 throughput. Likely cause: mold temperature parameter out of expected range.</div>
+            <div class="insight-cost">Est. cost if unresolved: ₹6,200 in rework</div>
+          </div>
+          <div class="insight warn">
+            <div class="insight-head"><span class="insight-tag">Warning</span><span class="insight-time mono">41 min ago</span></div>
+            <div class="insight-title">Compressor Unit A — idle power draw</div>
+            <div class="insight-body">Drawing near-full load current while downstream demand is low. Flagged by energy monitor.</div>
+            <div class="insight-cost">Est. waste: ₹1,150 this week</div>
+          </div>
+          <div class="insight info">
+            <div class="insight-head"><span class="insight-tag">Info</span><span class="insight-time mono">1 hr ago</span></div>
+            <div class="insight-title">Line 3 OEE trending up</div>
+            <div class="insight-body">Shift OEE reached 94%, up from 87% yesterday.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Ask the copilot</div>
+          <div class="chat-panel">
+            <div class="chat-head"><div class="chat-orb">AI</div><div class="chat-title">Copilot</div><div class="chat-status">● online</div></div>
+            <div class="chat-body" id="chatBody">
+              <div class="msg bot">Hi, I'm watching Line 3 in real time. Ask me about machine health, quality, forecasts, or energy.</div>
+            </div>
+            <div class="chips" id="chips">
+              <div class="chip" data-q="why">Why is line 2 slow today?</div>
+              <div class="chip" data-q="quality">What's causing our quality losses?</div>
+              <div class="chip" data-q="forecast">What's next month's demand look like?</div>
+            </div>
+            <div class="chat-input-row"><input type="text" id="chatInput" placeholder="Ask about any machine, trend, or alert..."><button class="send-btn" id="sendBtn">Ask</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUALITY -->
+    <div class="page" id="page-quality">
+      <div class="section-title">Quality analytics — process parameter monitoring</div>
+      <div class="grid-3">
+        <div class="card"><div class="card-title">Within spec</div><div class="card-sub">last 7 days</div><div class="card-stat" style="color:var(--green)">95.3%</div></div>
+        <div class="card"><div class="card-title">Finished-product loss</div><div class="card-sub">attributed to parameter drift</div><div class="card-stat" style="color:var(--red)">1.6%</div></div>
+        <div class="card"><div class="card-title">Second-grade downgrade</div><div class="card-sub">below full spec, lower value</div><div class="card-stat" style="color:var(--amber)">3.1%</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">Defect rate — last 7 days (%)</div>
+        <div class="card-sub">Day 4 spike traced to Injection Molder 02 mold-temperature drift</div>
+        <svg width="100%" height="160" viewBox="0 0 640 160">
+          <line x1="0" y1="130" x2="640" y2="130" stroke="#2B333C" stroke-width="1"/>
+          <g fill="#4FC08D">
+            <rect x="20" y="112" width="60" height="18" rx="3"/>
+            <rect x="110" y="108" width="60" height="22" rx="3"/>
+            <rect x="200" y="115" width="60" height="15" rx="3"/>
+          </g>
+          <g fill="#E2574C"><rect x="290" y="40" width="60" height="90" rx="3"/></g>
+          <g fill="#F2A93B"><rect x="380" y="88" width="60" height="42" rx="3"/></g>
+          <g fill="#4FC08D">
+            <rect x="470" y="110" width="60" height="20" rx="3"/>
+            <rect x="560" y="114" width="60" height="16" rx="3"/>
+          </g>
+          <g fill="#8B94A0" font-size="11" font-family="Courier New, monospace">
+            <text x="50" y="148" text-anchor="middle">Mon</text><text x="140" y="148" text-anchor="middle">Tue</text>
+            <text x="230" y="148" text-anchor="middle">Wed</text><text x="320" y="148" text-anchor="middle">Thu</text>
+            <text x="410" y="148" text-anchor="middle">Fri</text><text x="500" y="148" text-anchor="middle">Sat</text><text x="590" y="148" text-anchor="middle">Sun</text>
+          </g>
+        </svg>
+      </div>
+      <div class="card-note">Mechanism: process parameters (vibration, cycle time, temperature) are monitored continuously against each machine's calibrated normal range — the confirmed real-world root cause of finished-product loss and second-grade downgrades, per primary industry interview (Senior Manager – Maintenance, Prism Johnson Tiles). The model is pre-trained on open industrial datasets and calibrates to each factory's baseline within 1–2 weeks of deployment.</div>
+    </div>
+
+    <!-- FORECAST -->
+    <div class="page" id="page-forecast">
+      <div class="section-title">Sales forecast — demand planning</div>
+      <div class="grid-3">
+        <div class="card"><div class="card-title">Next month forecast</div><div class="card-sub">Product line: Ceramic Tile A</div><div class="card-stat" style="color:var(--amber)">12,400 units</div><div class="kpi-delta up">▲ 8% vs this month</div></div>
+        <div class="card"><div class="card-title">Forecast confidence</div><div class="card-sub">based on 6-month trend + market signal</div><div class="card-stat">82%</div></div>
+        <div class="card"><div class="card-title">Recommended action</div><div class="card-sub">capacity planning</div><div class="card-stat" style="font-size:15px; color:var(--green)">Add 1 shift, Line 3</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Actual vs forecasted demand (units, thousands)</div>
+        <div class="card-sub">Solid = actual · Dashed = forecast</div>
+        <svg width="100%" height="200" viewBox="0 0 640 200">
+          <line x1="0" y1="170" x2="640" y2="170" stroke="#2B333C" stroke-width="1"/>
+          <polyline points="20,120 110,110 200,130 290,95 380,105 470,80" fill="none" stroke="#5B9BD5" stroke-width="2.5"/>
+          <polyline points="470,80 560,60" fill="none" stroke="#F2A93B" stroke-width="2.5" stroke-dasharray="6,5"/>
+          <circle cx="20" cy="120" r="4" fill="#5B9BD5"/><circle cx="110" cy="110" r="4" fill="#5B9BD5"/>
+          <circle cx="200" cy="130" r="4" fill="#5B9BD5"/><circle cx="290" cy="95" r="4" fill="#5B9BD5"/>
+          <circle cx="380" cy="105" r="4" fill="#5B9BD5"/><circle cx="470" cy="80" r="4" fill="#5B9BD5"/>
+          <circle cx="560" cy="60" r="4" fill="#F2A93B"/>
+          <g fill="#8B94A0" font-size="11" font-family="Courier New, monospace">
+            <text x="20" y="188" text-anchor="middle">Feb</text><text x="110" y="188" text-anchor="middle">Mar</text>
+            <text x="200" y="188" text-anchor="middle">Apr</text><text x="290" y="188" text-anchor="middle">May</text>
+            <text x="380" y="188" text-anchor="middle">Jun</text><text x="470" y="188" text-anchor="middle">Jul</text>
+            <text x="560" y="188" text-anchor="middle" fill="#F2A93B">Aug (fcst)</text>
+          </g>
+        </svg>
+      </div>
+      <div class="card-note">Model: time-series analysis on historical production + sales records, weighted toward recent market-trend shifts — production at most MSMEs is order-driven but trend-sensitive in practice, per primary industry input.</div>
+    </div>
+
+    <!-- ENERGY -->
+    <div class="page" id="page-energy">
+      <div class="section-title">Energy monitor — idle & inefficient load detection</div>
+      <div class="grid-3">
+        <div class="card"><div class="card-title">This month's usage</div><div class="card-sub">Line 3 total (electrical)</div><div class="card-stat">18,240 kWh</div></div>
+        <div class="card"><div class="card-title">Idle-load waste flagged</div><div class="card-sub">machines drawing power while idle</div><div class="card-stat" style="color:var(--red)">340 kWh</div></div>
+        <div class="card"><div class="card-title">Est. monthly saving</div><div class="card-sub">if flagged waste addressed</div><div class="card-stat" style="color:var(--green)">₹4,760</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">Energy use by machine (kWh, this week)</div>
+        <div class="card-sub">Red = idle/inefficient draw flagged by Copilot</div>
+        <svg width="100%" height="220" viewBox="0 0 640 220">
+          <g font-size="12" fill="#E9ECEE">
+            <text x="0" y="24">CNC Mill 04</text><rect x="150" y="10" width="300" height="18" rx="3" fill="#4FC08D"/><text x="460" y="24" fill="#8B94A0" font-family="Courier New">420 kWh</text>
+            <text x="0" y="60">Injection Molder 02</text><rect x="150" y="46" width="260" height="18" rx="3" fill="#4FC08D"/><text x="420" y="60" fill="#8B94A0" font-family="Courier New">360 kWh</text>
+            <text x="0" y="96">Conveyor B</text><rect x="150" y="82" width="140" height="18" rx="3" fill="#4FC08D"/><text x="300" y="96" fill="#8B94A0" font-family="Courier New">190 kWh</text>
+            <text x="0" y="132">Packaging Line 1</text><rect x="150" y="118" width="180" height="18" rx="3" fill="#4FC08D"/><text x="340" y="132" fill="#8B94A0" font-family="Courier New">240 kWh</text>
+            <text x="0" y="168">Welding Robot 3</text><rect x="150" y="154" width="220" height="18" rx="3" fill="#4FC08D"/><text x="380" y="168" fill="#8B94A0" font-family="Courier New">300 kWh</text>
+            <text x="0" y="204">Compressor Unit A</text><rect x="150" y="190" width="230" height="18" rx="3" fill="#E2574C"/><text x="390" y="204" fill="#F5A79E" font-family="Courier New">310 kWh — idle draw</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="section-title">LNG fuel monitoring — kiln/furnace consumption</div>
+      <div class="grid-3">
+        <div class="card"><div class="card-title">This month's LNG use</div><div class="card-sub">kiln/furnace line</div><div class="card-stat" style="color:var(--blue)">42,600 kg</div></div>
+        <div class="card"><div class="card-title">Inefficient firing flagged</div><div class="card-sub">excess burn vs load, this week</div><div class="card-stat" style="color:var(--red)">1,180 kg</div></div>
+        <div class="card"><div class="card-title">Est. monthly saving</div><div class="card-sub">if flagged inefficiency addressed</div><div class="card-stat" style="color:var(--green)">₹58,200</div></div>
+      </div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">LNG consumption vs kiln load (last 7 days)</div>
+        <div class="card-sub">Blue = LNG consumed (kg) · Amber dashed = expected consumption at current load — gap flags inefficient firing</div>
+        <svg width="100%" height="180" viewBox="0 0 640 180">
+          <line x1="0" y1="150" x2="640" y2="150" stroke="#2B333C" stroke-width="1"/>
+          <polyline points="20,90 110,85 200,60 290,95 380,88 470,92 560,80" fill="none" stroke="#5B9BD5" stroke-width="2.5"/>
+          <polyline points="20,95 110,92 200,90 290,90 380,88 470,90 560,85" fill="none" stroke="#F2A93B" stroke-width="2" stroke-dasharray="5,4"/>
+          <circle cx="200" cy="60" r="5" fill="#E2574C"/>
+          <g fill="#8B94A0" font-size="11" font-family="Courier New, monospace">
+            <text x="20" y="168" text-anchor="middle">Mon</text><text x="110" y="168" text-anchor="middle">Tue</text>
+            <text x="200" y="168" text-anchor="middle">Wed</text><text x="290" y="168" text-anchor="middle">Thu</text>
+            <text x="380" y="168" text-anchor="middle">Fri</text><text x="470" y="168" text-anchor="middle">Sat</text><text x="560" y="168" text-anchor="middle">Sun</text>
+          </g>
+        </svg>
+      </div>
+      <div class="insight warn" style="margin-bottom:20px;">
+        <div class="insight-head"><span class="insight-tag">Warning · LNG</span><span class="insight-time mono">Wed, 6 hrs ago</span></div>
+        <div class="insight-title">Kiln firing above expected LNG consumption</div>
+        <div class="insight-body">Wednesday's LNG use ran well above the load-adjusted baseline — consistent with a burner/insulation inefficiency rather than a load increase. Recommend a kiln inspection this week.</div>
+        <div class="insight-cost">Est. cost if recurring: ₹19,400/week</div>
+      </div>
+
+      <div class="card-note">Why LNG specifically: kiln/furnace-based manufacturing (e.g. ceramics, tiles, glass, metal casting) runs on gas fuel, not just electricity — LNG is often the largest single energy cost line for these MSMEs, larger than electrical load. Framing: large manufacturers already meter and audit this closely; MSMEs typically only see the monthly gas bill with no per-batch visibility into where it's being wasted. Manufacturing Copilot brings that visibility through software, correlating LNG draw against kiln load in real time.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function tick(){ var d = new Date(); document.getElementById('clock').textContent = d.toLocaleTimeString('en-IN', {hour12:false}) + ' IST'; }
+tick(); setInterval(tick, 1000);
+
+document.querySelectorAll('.tab').forEach(function(tab){
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+    document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+    tab.classList.add('active');
+    document.getElementById('page-' + tab.getAttribute('data-page')).classList.add('active');
+  });
+});
+
+var answers = {
+  why: "<b>Injection Molder 02</b> is running 8% slower per cycle than baseline — this is the actual bottleneck on Line 3, not downstream packaging. Root cause traces to mold temperature drifting outside its calibrated range. A 10-minute recalibration at the next changeover should recover most of the lost throughput.",
+  quality: "Our biggest confirmed source of quality loss is <b>process parameters drifting outside expected range</b> — that alone accounts for roughly 1.6% finished-product loss and 3.1% second-grade downgrade this period, concentrated around Injection Molder 02's current cycle drift. Catching this early is exactly what the Quality Analytics module is built for.",
+  forecast: "Based on the last 6 months of production and sales trends, <b>Ceramic Tile A</b> demand is forecasted at 12,400 units next month — an 8% increase, with 82% confidence. Recommend adding one shift on Line 3 to meet it without overtime strain closer to the deadline.",
+  default: "Based on current sensor, production, and sales data, here's what stands out: Welding Robot 3 needs inspection before Friday, Injection Molder 02 is the real Line 3 bottleneck, and Compressor Unit A is drawing idle power. Want detail on any of these?"
+};
+
+var chatBody = document.getElementById('chatBody');
+function addMsg(text, cls){ var d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = text; chatBody.appendChild(d); chatBody.scrollTop = chatBody.scrollHeight; }
+function respond(userText, key){
+  addMsg(userText, 'user');
+  var typing = document.createElement('div'); typing.className = 'typing'; typing.innerHTML = '<span></span><span></span><span></span>';
+  chatBody.appendChild(typing); chatBody.scrollTop = chatBody.scrollHeight;
+  setTimeout(function(){ chatBody.removeChild(typing); addMsg(answers[key] || answers.default, 'bot'); }, 850 + Math.random()*400);
+}
+document.querySelectorAll('.chip').forEach(function(chip){ chip.addEventListener('click', function(){ respond(chip.textContent, chip.getAttribute('data-q')); }); });
+function sendFromInput(){ var input = document.getElementById('chatInput'); var val = input.value.trim(); if(!val) return; input.value=''; respond(val, 'default'); }
+document.getElementById('sendBtn').addEventListener('click', sendFromInput);
+document.getElementById('chatInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendFromInput(); });
+</script>
+
+</body>
+</html>
